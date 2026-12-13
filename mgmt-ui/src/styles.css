@@ -1,0 +1,249 @@
+/* Colours, radii and components follow the tuner (snow-tuner/tuner-new.html) */
+:root {
+  --bg: #191414;
+  --surface: rgba(52, 49, 49, 0.66);
+  --surface-hover: rgba(74, 70, 70, 0.66);
+  --line: rgba(255, 255, 255, 0.06);
+  --muted: #808184;
+  --text: #ffffff;
+  --text-dim: rgba(255, 255, 255, 0.72);
+  --control: #d9d9d9;
+  --accent: #ff3333;
+  /* The on-air card overrides this with the show's colorLight */
+  --show-light: var(--accent);
+  --radius-lg: 26px;
+  --radius-md: 15px;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.app { max-width: 1100px; margin: 0 auto; padding: 17px 16px 48px; }
+
+.label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ---------- Top bar, like the tuner's history pill ---------- */
+.topbar {
+  height: 34px;
+  border-radius: 999px;
+  background: rgba(217, 217, 217, 0.07);
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 14px;
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.topbar a { display: inline-flex; align-items: center; gap: 6px; color: inherit; text-decoration: none; }
+.topbar a:hover { color: var(--text); }
+.topbar svg { width: 14px; height: 14px; }
+
+/* ---------- Header ---------- */
+.header { text-align: center; margin: 28px 0 22px; }
+.logo { display: block; width: min(300px, 70vw); height: auto; margin: 0 auto; }
+.header h1 { margin: 10px 0 0; font-size: 13px; font-weight: 700; letter-spacing: .32em; text-transform: uppercase; color: var(--accent); }
+
+/* ---------- On-air card, like the tuner's show card ---------- */
+.on-air {
+  position: relative;
+  min-height: 260px;
+  padding: 72px 28px 24px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  overflow: hidden;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 22px;
+}
+/* Without a show image, a soft glow in the show's colour */
+.on-air:not(.has-bg)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--show-light) 18%, transparent), transparent 70%);
+}
+.on-air-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-size: cover;
+  background-position: center;
+  animation: fade-in .6s ease;
+}
+/* Same gradient as the tuner, so text stays readable over the image */
+.on-air-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(25,20,20,.10) 0%, rgba(25,20,20,.35) 40%, rgba(25,20,20,.80) 75%, rgba(25,20,20,.95) 100%);
+}
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+.pill {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(25, 20, 20, 0.55);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.pill::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.pill.live::before { background: var(--accent); animation: pulse 2s infinite; }
+@keyframes pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(255, 51, 51, .6); }
+  70%  { box-shadow: 0 0 0 8px rgba(255, 51, 51, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 51, 51, 0); }
+}
+
+.on-air-show { display: flex; align-items: center; gap: 18px; min-width: 0; }
+.on-air-icon {
+  flex: none;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .4);
+}
+.on-air-text { min-width: 0; }
+.on-air-name {
+  margin: 0;
+  font-size: clamp(26px, 4vw, 38px);
+  font-weight: 500;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.on-air-meta { margin-top: 6px; font-size: 15px; color: var(--text-dim); }
+.has-bg .on-air-name { text-shadow: 0 2px 16px rgba(0,0,0,.6); }
+.has-bg .on-air-meta { color: rgba(255,255,255,.85); text-shadow: 0 1px 8px rgba(0,0,0,.6); }
+
+.now-playing {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.10);
+}
+.np-icon { flex: none; width: 24px; height: 24px; color: var(--show-light); }
+.np-text { min-width: 0; }
+.np-song { display: block; margin-top: 3px; font-size: 16px; color: var(--text-dim); overflow-wrap: anywhere; }
+.np-song strong { font-weight: 600; color: var(--text); }
+
+/* ---------- Tool cards ---------- */
+.group { margin-top: 32px; }
+.group h2 { margin: 0 0 12px 4px; }
+
+.tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.tool {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  background: var(--surface);
+  color: inherit;
+  text-decoration: none;
+  transition: background .15s, border-color .15s, transform .15s;
+}
+.tool:hover { background: var(--surface-hover); border-color: var(--line); transform: translateY(-2px); }
+
+.tool-head { display: flex; align-items: center; gap: 12px; }
+.tool-icon {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(217, 217, 217, 0.07);
+  color: var(--muted);
+  transition: background .15s, color .15s;
+}
+/* Same light-grey control as the tuner's Send button */
+.tool:hover .tool-icon { background: var(--control); color: var(--bg); }
+.tool-icon svg { width: 20px; height: 20px; }
+.tool-name { font-size: 15px; font-weight: 600; }
+.tool-desc { font-size: 13px; line-height: 1.5; color: var(--text-dim); }
+
+.chip {
+  align-self: flex-start;
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px 3px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.chip svg { width: 12px; height: 12px; }
+
+/* ---------- Loading placeholder ---------- */
+.loading-placeholder {
+  display: inline-block;
+  max-width: 100%;
+  height: .9em;
+  border-radius: 4px;
+  background: linear-gradient(90deg, rgba(255,255,255,.08), rgba(255,255,255,.18), rgba(255,255,255,.08));
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+  vertical-align: middle;
+}
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+
+/* ---------- Small screens ---------- */
+@media (max-width: 640px) {
+  .app { padding-top: 12px; }
+  .on-air { min-height: 0; padding: 64px 20px 20px; }
+  .on-air-icon { width: 64px; height: 64px; }
+  .on-air-show { gap: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pill.live::before, .loading-placeholder, .on-air-bg { animation: none; }
+  .tool { transition: none; }
+  .tool:hover { transform: none; }
+}
