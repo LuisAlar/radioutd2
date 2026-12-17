@@ -1,6 +1,23 @@
-// The plain-HTML tool pages in public/mgmt/. The dashboard only links to them, so
-// they work exactly as before. `password` is the password the page asks for, if any.
+// Dashboard tool groups. Items with `route` open inside the React app (#/...);
+// items with `page` link to the existing plain-HTML tool pages in public/mgmt/.
 export const TOOL_GROUPS = [
+  {
+    name: 'DJ Platform',
+    tools: [
+      {
+        route: '#/shows',
+        icon: 'radio',
+        name: 'DJ Show Hub',
+        description: 'Open any show to see its songs this week and listener stats.',
+      },
+      {
+        route: '#/shows/new',
+        icon: 'add',
+        name: 'Create a Show',
+        description: 'Add a new show to the semester schedule with a live card preview.',
+      },
+    ],
+  },
   {
     name: 'On air',
     tools: [
@@ -11,7 +28,7 @@ export const TOOL_GROUPS = [
   {
     name: 'Shows',
     tools: [
-      { page: 'shows.html', icon: 'event', name: 'Shows', password: 'Management password', description: 'The current schedule, and a form to add a show.' },
+      { page: 'shows.html', icon: 'event', name: 'Shows (Legacy)', password: 'Management password', description: 'The original schedule list and GET form.' },
       { page: 'shows-report.html', icon: 'chart', name: 'Shows Report', description: 'Plays per show, the days each one aired, and their playlists.' },
     ],
   },

@@ -4,17 +4,18 @@ The page at `/mgmt/`. It's a React app built with Vite, styled after the tuner (
 
 ## Develop
 
+Run one command—no Vercel CLI or Vercel login required:
+
 ```sh
 npm install
-vercel dev           # API functions + tool pages on localhost:3000
-npm run dev:mgmt     # dashboard with hot reload at localhost:5173/mgmt/
+npm run dev          # dashboard + local /api routes + legacy pages on localhost:5173/mgmt/
 ```
 
-If `vercel dev` won't start, point the dashboard at a deployment instead. It then uses that deployment's live API and database, so the tool pages save real data there.
+This runs the local `api/*.js` handlers directly inside Vite using your `.env` file (`MONGODB_URI`). If you prefer pointing at a live Vercel deployment instead of running local API routes, set `MGMT_API_ORIGIN`:
 
 ```sh
-MGMT_API_ORIGIN=https://radioutd2-pied.vercel.app npm run dev:mgmt             # bash
-$env:MGMT_API_ORIGIN='https://radioutd2-pied.vercel.app'; npm run dev:mgmt     # PowerShell
+MGMT_API_ORIGIN=https://radioutd2-pied.vercel.app npm run dev             # bash
+$env:MGMT_API_ORIGIN='https://radioutd2-pied.vercel.app'; npm run dev     # PowerShell
 ```
 
 ## Build and deploy

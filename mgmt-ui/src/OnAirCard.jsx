@@ -64,7 +64,13 @@ export default function OnAirCard () {
       <div className='on-air-show'>
         {show?.iconUrl && <img className='on-air-icon' src={show.iconUrl} alt='' />}
         <div className='on-air-text'>
-          <h2 className='on-air-name'>{name}</h2>
+          <h2 className='on-air-name'>
+            {show?._id ? (
+              <a className='on-air-link' href={`#/shows/${show._id}`}>{name}</a>
+            ) : (
+              name
+            )}
+          </h2>
           <div className='on-air-meta'>{meta}</div>
         </div>
       </div>

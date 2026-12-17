@@ -14,9 +14,11 @@
   const API_BASE_URL = 'https://radioutd2-pied.vercel.app/api'
   const SHOW_UPDATE_DELAY_MS = 30e3
   const SONG_UPDATE_DELAY_MS = 15e3
+  const LISTENER_HEARTBEAT_MS = 3 * 60e3
   const SCROLL_STEP_MS = 5e3
   const GLIDE_PX_PER_SEC = 45
   const VOLUME_STORAGE_KEY = 'radioutd-tuner-volume'
+  const LISTENER_ID_STORAGE_KEY = 'radioutd-listener-id'
 
   const $ = (id) => document.getElementById(id)
 
@@ -119,6 +121,78 @@
   setIsPlaying(false)
   audioEl.addEventListener('play', () => setIsPlaying(true))
   audioEl.addEventListener('pause', () => setIsPlaying(false))
+
+  /* ------------------------------------------------------------------ */
+  /* Listener analytics (play start, 3-min heartbeat, pause/pagehide)   */
+  /* ------------------------------------------------------------------ */
+
+  function generateId () {
+    if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+      return window.crypto.randomUUID()
+    }
+    return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`
+  }
+
+  let listenerClientId = storageGet(LISTENER_ID_STORAGE_KEY)
+  if (!listenerClientId) {
+    listenerClientId = generateId()
+    storageSet(LISTENER_ID_STORAGE_KEY, listenerClientId)
+  }
+
+  let activeListenerSessionId = null
+  let listenerHeartbeatTimer = null
+
+  function sendListenerEvent (action, useBeacon) {
+    if (!activeListenerSessionId) return
+    const url = `${API_BASE_URL}/track-listener`
+    const body = JSON.stringify({
+      sessionId: activeListenerSessionId,
+      clientId: listenerClientId,
+      action,
+      source: 'snow-tuner',
+    })
+
+    if (useBeacon && navigator.sendBeacon) {
+      try {
+        navigator.sendBeacon(url, body)
+        return
+      } catch (e) { /* fall through to fetch */ }
+    }
+
+    // Use text/plain so cross-origin POST stays a CORS simple request without preflight
+    fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body,
+      keepalive: true,
+    }).catch(() => {})
+  }
+
+  function startListenerSession () {
+    if (activeListenerSessionId) return
+    activeListenerSessionId = generateId()
+    sendListenerEvent('start', false)
+    listenerHeartbeatTimer = window.setInterval(() => {
+      if (!audioEl.paused && activeListenerSessionId) {
+        sendListenerEvent('heartbeat', false)
+      }
+    }, LISTENER_HEARTBEAT_MS)
+  }
+
+  function endListenerSession (useBeacon) {
+    if (!activeListenerSessionId) return
+    if (listenerHeartbeatTimer !== null) {
+      window.clearInterval(listenerHeartbeatTimer)
+      listenerHeartbeatTimer = null
+    }
+    sendListenerEvent('end', useBeacon)
+    activeListenerSessionId = null
+  }
+
+  audioEl.addEventListener('playing', startListenerSession)
+  audioEl.addEventListener('pause', () => endListenerSession(false))
+  audioEl.addEventListener('ended', () => endListenerSession(false))
+  window.addEventListener('pagehide', () => endListenerSession(true))
 
   if ('mediaSession' in navigator) {
     navigator.mediaSession.setActionHandler('play', play)

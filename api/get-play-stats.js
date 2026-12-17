@@ -38,8 +38,10 @@ export default async function handler (req, res) {
   const query = req.query || {}
   const view = query.view
 
-  // A playlist covers a single date; every other view covers a from/to range
-  const range = view === 'playlist' ? parseRange({ from: query.date, to: query.date }) : parseRange(query)
+  // A playlist can cover a single `date` or a `from`/`to` range; every other view covers a from/to range
+  const range = view === 'playlist' && typeof query.date === 'string'
+    ? parseRange({ from: query.date, to: query.date })
+    : parseRange(query)
   if (!range) {
     return res.status(400).send(`Dates must be YYYY-MM-DD, with a range of at most ${MAX_RANGE_DAYS} days`)
   }
