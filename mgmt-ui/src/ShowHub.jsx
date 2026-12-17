@@ -6,15 +6,21 @@ import Icon from './Icon'
 import { attachMusicLinks } from './musicLinks'
 
 function SongPill ({ song }) {
+  const [imgFailed, setImgFailed] = useState(false)
   const links = song.links
   const songLabel = [song.title, song.artist].filter(Boolean).join(' by ') || 'this song'
+  const showImage = Boolean(song.imageUrl) && !imgFailed
 
   return (
     <article className='song-pill'>
-      {/* Open artwork slot reserved for song images once an image lookup system is connected */}
-      <div className='song-art-slot' aria-hidden='true'>
-        {song.imageUrl ? (
-          <img src={song.imageUrl} alt='' loading='lazy' />
+      <div className={showImage ? 'song-art-slot has-art' : 'song-art-slot'} aria-hidden='true'>
+        {showImage ? (
+          <img
+            src={song.imageUrl}
+            alt=''
+            loading='lazy'
+            onError={() => setImgFailed(true)}
+          />
         ) : (
           <Icon name='note' />
         )}

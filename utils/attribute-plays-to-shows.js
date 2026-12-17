@@ -1,4 +1,4 @@
-import Show from '../models/Show'
+import Show from '../models/Show.js'
 
 // Aggregation stages that attribute each PlayedSong to a show, adding
 // `attributedShowId` and `attributionSource` ('stored', 'schedule', or null).

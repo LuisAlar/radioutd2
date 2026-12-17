@@ -4,6 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "backfill:covers": "node scripts/backfill-covers.mjs",
     "build": "vite build",
     "dev": "vite",
     "dev:mgmt": "vite"

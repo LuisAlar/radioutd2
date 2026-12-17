@@ -78,7 +78,7 @@ export async function getTopPlays ({ from, to, type, showId, limit }) {
       { $project: { _id: 0, artist: '$_id.artist', album: '$_id.album', plays: 1, songs: 1, lastPlayed: 1 } },
     )
   } else {
-    pipeline.push({ $project: { _id: 0, songId: '$_id', title: '$song.title', artist: '$song.artist', album: '$song.album', plays: 1, lastPlayed: 1 } })
+    pipeline.push({ $project: { _id: 0, songId: '$_id', title: '$song.title', artist: '$song.artist', album: '$song.album', imageUrl: '$song.coverUrl', plays: 1, lastPlayed: 1 } })
   }
 
   pipeline.push({ $sort: { plays: -1, artist: 1 } }, { $limit: limit })
@@ -160,6 +160,6 @@ export async function getPlaylist ({ from, to, showId }) {
     matchShow(showId),
     { $sort: { date: 1 } },
     ...lookupSong('songId'),
-    { $project: { _id: 0, date: 1, title: '$song.title', artist: '$song.artist', album: '$song.album', attributionSource: 1 } },
+    { $project: { _id: 0, date: 1, title: '$song.title', artist: '$song.artist', album: '$song.album', imageUrl: '$song.coverUrl', attributionSource: 1 } },
   ])
 }
